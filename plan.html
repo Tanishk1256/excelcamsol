@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-title"><p class="eyebrow">CAPP WORKSPACE / NEW JOB</p><h1>Create a production plan</h1><p>Enter dimensions and manufacturing features. Upload a drawing as a reference if available.</p></div>
+<form class="panel form-grid" action="/plan" method="post" enctype="multipart/form-data">
+<div class="form-section"><h3>01 · Product information</h3><div class="grid two">
+<label>Product / part name<input name="product_name" required placeholder="e.g. Nylon mounting plate"></label>
+<label>Material<select name="material"><option>Nylon</option><option>Delrin / POM</option><option>HDPE</option><option>PVC</option><option>Aluminium</option><option>Steel</option><option>Other</option></select></label>
+<label>Length (mm)<input type="number" step="0.01" min="0.01" name="length" required></label>
+<label>Width (mm)<input type="number" step="0.01" min="0.01" name="width" required></label>
+<label>Thickness / height (mm)<input type="number" step="0.01" min="0.01" name="thickness" required></label>
+<label>Order quantity<input type="number" min="1" name="quantity" value="100" required></label>
+<label>Critical tolerance<input name="tolerance" placeholder="e.g. ±0.02 mm"></label>
+<label>Planned start date<input type="date" name="start_date" value="{{ none }}"></label>
+</div></div>
+<div class="form-section"><h3>02 · Manufacturing features</h3><p class="muted">Select all features present in the component. Feature-specific dimensions must be confirmed in the planner review.</p>
+<div class="checks"><label><input type="checkbox" name="face" checked> Facing / datum surface</label><label><input type="checkbox" name="pocket"> Pocket milling</label><label><input type="checkbox" name="holes"> Drilled holes</label><label><input type="checkbox" name="profile"> External profile / contour</label><label><input type="checkbox" name="threads"> Threaded holes</label></div></div>
+<div class="form-section"><h3>03 · Drawing reference</h3><label class="upload">Upload drawing (PDF, PNG or JPG)<input type="file" name="drawing" accept=".pdf,.png,.jpg,.jpeg"><small>Maximum 12 MB. The prototype stores the file; it does not automatically extract dimensions.</small></label></div>
+<div class="form-section"><h3>04 · Generate plan</h3><div class="notice">The generated route and delivery estimate are preliminary. A qualified planner must verify the drawing, operation sequence, machine capability, setup/cycle times and capacity.</div><button class="btn" type="submit">Generate route & delivery estimate →</button></div>
+</form>{% endblock %}

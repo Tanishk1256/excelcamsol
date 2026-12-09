@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-title"><p class="eyebrow">MASTER DATA</p><h1>Machine configuration</h1><p>Replace the demonstration records with verified Excel Cam machine data.</p></div>
+<div class="panel"><h2>Add CNC machine</h2><form method="post" class="grid three">
+<label>Machine name<input name="name" required placeholder="CNC Milling 03"></label><label>Machine type<select name="machine_type"><option>CNC Milling</option><option>CNC Drilling</option><option>CNC Turning</option><option>Other CNC</option></select></label>
+<label>Available hours / day<input name="available_hours" type="number" step=".5" value="8" required></label><label>Setup rate (₹/hour)<input name="setup_rate" type="number" step=".01" value="0" required></label><label>Machine rate (₹/hour)<input name="hourly_rate" type="number" step=".01" value="800" required></label><div class="align-end"><button class="btn">Add machine</button></div></form></div>
+<div class="panel"><h2>Configured machines</h2><table><thead><tr><th>Name</th><th>Type</th><th>Hours/day</th><th>Hourly rate</th><th>Status</th><th></th></tr></thead><tbody>{% for m in machines %}<tr><td>{{m.name}}</td><td>{{m.machine_type}}</td><td>{{m.available_hours}}</td><td>₹{{m.hourly_rate}}</td><td>{{"Enabled" if m.enabled else "Disabled"}}</td><td><form method="post" action="/machine/{{m.id}}/toggle"><button class="link-button">Toggle</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
