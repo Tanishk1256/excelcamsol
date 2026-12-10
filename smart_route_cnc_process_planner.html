@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMART-ROUTE | CNC Process Planner</title>
+  <!-- Google Fonts: DM Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #17231f;
+      --muted: #68766f;
+      --green: #176b50;
+      --lime: #c9f36b;
+      --line: #e3eae5;
+      --paper: #f5f8f5;
+      --white: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Navigation */
+    header {
+      height: 76px;
+      background: #10251e;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(calc((100% - 1160px) / 2), 24px);
+      gap: 24px;
+    }
+
+    .brand {
+      font: 700 21px 'Space Grotesk', sans-serif;
+      color: white;
+      text-decoration: none;
+      letter-spacing: -0.7px;
+      cursor: pointer;
+    }
+
+    .brand small {
+      display: block;
+      font: 400 10px 'DM Sans', sans-serif;
+      color: #b9c9c0;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    nav {
+      display: flex;
+      gap: 24px;
+    }
+
+    nav a {
+      color: #dbe6df;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--lime);
+    }
+
+    /* Main Container & Footer */
+    main {
+      width: 100%;
+      max-width: 1160px;
+      margin: 42px auto 70px;
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    footer {
+      text-align: center;
+      color: #89958e;
+      font-size: 11px;
+      padding: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.7px;
+      margin: 0 0 12px;
+    }
+
+    h1 {
+      font-size: 42px;
+      line-height: 1.1;
+    }
+
+    h2 {
+      font-size: 23px;
+    }
+
+    h3 {
+      font-size: 17px;
+    }
+
+    p {
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: var(--green);
+      margin: 0 0 10px;
+      text-transform: uppercase;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: #eaf2e9;
+      border-radius: 22px;
+      padding: 54px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.8fr;
+      gap: 45px;
+      align-items: center;
+      margin-bottom: 48px;
+    }
+
+    .hero h1 span {
+      color: var(--green);
+    }
+
+    .hero p {
+      max-width: 520px;
+    }
+
+    .hero-card {
+      background: #17392d;
+      color: white;
+      padding: 28px;
+      border-radius: 18px;
+      box-shadow: 0 16px 40px #17392d20;
+    }
+
+    .hero-card p {
+      color: #c8d8cf;
+      font-size: 13px;
+    }
+
+    .hero-card h3 {
+      font-size: 20px;
+      margin-top: 8px;
+    }
+
+    .hero-icon {
+      font-size: 32px;
+      color: var(--lime);
+      line-height: 1;
+    }
+
+    /* Pills & Buttons */
+    .pill {
+      display: inline-block;
+      border-radius: 30px;
+      padding: 7px 11px;
+      background: #e9f4ec;
+      color: #176b50;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .hero-card .pill {
+      background: #315a48;
+      color: #d7f7a4;
+    }
+
+    .warning {
+      background: #fff3d9;
+      color: #8c6419;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--green);
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 13px 18px;
+      text-decoration: none;
+      cursor: pointer;
+      font: 600 13px 'DM Sans', sans-serif;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #0f513c;
+    }
+
+    .btn.secondary {
+      background: #eaf2e9;
+      color: var(--green);
+    }
+
+    .btn.secondary:hover {
+      background: #dceadf;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin: 32px 0 17px;
+    }
+
+    .text-link,
+    a {
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    .text-link:hover,
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    /* Stats & Panels */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 20px 0 34px;
+    }
+
+    .stats.four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stat,
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .stat span,
+    .spec-grid span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 9px;
+    }
+
+    .stat b {
+      font: 600 27px 'Space Grotesk', sans-serif;
+    }
+
+    .small-stat {
+      font-size: 17px !important;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 14px 13px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #75847b;
+      background: #f9fbf9;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px;
+    }
+
+    /* Notices & Flash Messages */
+    .notice {
+      background: #f1f6e7;
+      border-left: 3px solid #8ab34c;
+      padding: 14px 16px;
+      border-radius: 5px;
+      color: #4e6240;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+
+    .flash {
+      padding: 13px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .flash.error {
+      background: #ffe9e6;
+      color: #9b3023;
+    }
+
+    .flash.success {
+      background: #e6f6eb;
+      color: #176b50;
+    }
+
+    .flash-close {
+      background: none;
+      border: 0;
+      color: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Forms & Layout Helpers */
+    .page-title {
+      margin-bottom: 26px;
+    }
+
+    .page-title p {
+      margin: 0;
+    }
+
+    .panel {
+      margin-bottom: 20px;
+      padding: 25px;
+    }
+
+    .form-grid {
+      padding: 0;
+    }
+
+    .form-section {
+      padding: 25px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .form-section:last-child {
+      border: 0;
+    }
+
+    .form-section h3 {
+      margin-bottom: 17px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, 1fr);
+      align-items: end;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #34463d;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #dce5de;
+      border-radius: 8px;
+      padding: 12px;
+      background: white;
+      font: 13px 'DM Sans', sans-serif;
+      color: var(--ink);
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid #c9e5d4;
+      border-color: #7db596;
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .checks label {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      background: #f7faf7;
+      border: 1px solid var(--line);
+      padding: 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .checks input {
+      width: auto;
+      margin: 0;
+    }
+
+    .upload {
+      border: 1px dashed #b8c9bd;
+      padding: 20px;
+      border-radius: 10px;
+      background: #fafcfa;
+    }
+
+    .upload small,
+    .muted,
+    .table-note {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 11px;
+    }
+
+    .table-note {
+      display: block;
+      margin-top: 5px;
+      white-space: normal;
+      max-width: 220px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .spec-grid b {
+      font-size: 13px;
+    }
+
+    .align-end {
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .link-button {
+      border: 0;
+      background: none;
+      color: var(--green);
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 6px;
+    }
+
+    .link-button.danger {
+      color: #b43b2c;
+    }
+
+    .link-button:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 760px) {
+      header {
+        height: auto;
+        padding: 18px 20px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      nav {
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .hero {
+        padding: 28px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      h1 {
+        font-size: 34px;
+      }
+
+      .stats,
+      .stats.four {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid.two,
+      .grid.three,
+      .checks {
+        grid-template-columns: 1fr;
+      }
+
+      .row-between {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .spec-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      main {
+        margin-top: 25px;
+        padding: 0 14px;
+      }
+
+      .panel {
+        padding: 17px;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        gap: 10px;
+        flex-direction: column;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      header,
+      footer,
+      .btn,
+      .flash {
+        display: none !important;
+      }
+
+      body {
+        background: white;
+      }
+
+      main {
+        margin: 0;
+        padding: 0;
+        max-width: none;
+      }
+
+      .panel,
+      .stat {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+
+      .page-title h1 {
+        font-size: 25px;
+      }
+
+      .notice {
+        border: 1px solid #ddd;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header>
+    <a class="brand" href="#dashboard" onclick="navigate('dashboard'); return false;">
+      SMART-ROUTE
+      <small>CNC Process Planner</small>
+    </a>
+    <nav>
+      <a href="#dashboard" id="nav-dashboard" onclick="navigate('dashboard'); return false;">Dashboard</a>
+      <a href="#plan" id="nav-plan" onclick="navigate('plan'); return false;">New Plan</a>
+      <a href="#machines" id="nav-machines" onclick="navigate('machines'); return false;">Machines</a>
+      <a href="#holidays" id="nav-holidays" onclick="navigate('holidays'); return false;">Calendar</a>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main>
+    <div id="flash-container"></div>
+    <div id="app-root"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    SMART-ROUTE v1.0 · Academic prototype · All routes and estimates require planner approval.
+  </footer>
+
+  <script>
+    /**
+     * SMART-ROUTE v1.0 — Client-Side CAPP & Delivery Estimator
+     * Uses localStorage for persistence so it runs directly in the browser or on GitHub Pages.
+     */
+
+    const STORAGE_KEYS = {
+      MACHINES: 'smart_route_machines_v1',
+      JOBS: 'smart_route_jobs_v1',
+      HOLIDAYS: 'smart_route_holidays_v1'
+    };
+
+    // In-memory store for uploaded drawing ObjectURLs during the current session
+    const sessionDrawings = {};
+
+    // Default demonstration machines
+    const DEMO_MACHINES = [
+      { id: 1, name: 'CNC Milling 01', machine_type: 'CNC Milling', available_hours: 8, setup_rate: 30, hourly_rate: 900, enabled: true },
+      { id: 2, name: 'CNC Milling 02', machine_type: 'CNC Milling', available_hours: 8, setup_rate: 30, hourly_rate: 850, enabled: true },
+      { id: 3, name: 'CNC Drilling 01', machine_type: 'CNC Drilling', available_hours: 8, setup_rate: 20, hourly_rate: 700, enabled: true }
+    ];
+
+    /* =========================================
+       Storage Helpers
+    ========================================= */
+    function initStorage() {
+      try {
+        if (!localStorage.getItem(STORAGE_KEYS.MACHINES)) {
+          localStorage.setItem(STORAGE_KEYS.MACHINES, JSON.stringify(DEMO_MACHINES));
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.JOBS)) {
+          localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify([]));
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.HOLIDAYS)) {
+          localStorage.setItem(STORAGE_KEYS.HOLIDAYS, JSON.stringify([]));
+        }
+      } catch (err) {
+        showFlash('Local storage is unavailable. Data will not persist across reloads.', 'error');
+      }
+    }
+
+    function getMachines() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.MACHINES)) || [];
+      } catch {
+        return [...DEMO_MACHINES];
+      }
+    }
+
+    function saveMachines(machines) {
+      localStorage.setItem(STORAGE_KEYS.MACHINES, JSON.stringify(machines));
+    }
+
+    function getJobs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.JOBS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveJobs(jobs) {
+      localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify(jobs));
+    }
+
+    function getHolidays() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.HOLIDAYS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHolidays(holidays) {
+      localStorage.setItem(STORAGE_KEYS.HOLIDAYS, JSON.stringify(holidays));
+    }
+
+    /* =========================================
+       Utility & Security Helpers
+    ========================================= */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function todayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseIsoDate(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateObj, days) {
+      const next = new Date(dateObj.getTime());
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function showFlash(message, category = 'success') {
+      const container = document.getElementById('flash-container');
+      container.innerHTML = `
+        <div class="flash ${escapeHtml(category)}">
+          <span>${escapeHtml(message)}</span>
+          <button class="flash-close" onclick="clearFlash()" aria-label="Dismiss">&times;</button>
+        </div>
+      `;
+    }
+
+    function clearFlash() {
+      document.getElementById('flash-container').innerHTML = '';
+    }
+
+    /* =========================================
+       Exact CAPP & Scheduling Engine
+    ========================================= */
+    function isWorkday(dateObj) {
+      // Monday (1) through Saturday (6); Sunday is 0
+      return dateObj.getDay() !== 0;
+    }
+
+    function nextWorkday(dateObj) {
+      let cur = new Date(dateObj.getTime());
+      while (!isWorkday(cur)) {
+        cur = addDays(cur, 1);
+      }
+      return cur;
+    }
+
+    function addWorkingHours(startDate, hours, dailyHours, holidaySet) {
+      let cur = nextWorkday(startDate);
+      let remaining = Math.max(0.0, Number(hours));
+      const safeDaily = Math.max(0.1, Number(dailyHours));
+
+      while (remaining > 1e-8) {
+        if (holidaySet.has(formatIsoDate(cur)) || !isWorkday(cur)) {
+          cur = nextWorkday(addDays(cur, 1));
+          continue;
+        }
+        remaining -= safeDaily;
+        if (remaining > 1e-8) {
+          cur = nextWorkday(addDays(cur, 1));
+        }
+      }
+      return cur;
+    }
+
+    function routeFor(features) {
+      const ops = [];
+      // Always first
+      ops.push(['Raw material preparation', 'CNC Milling', 8, 2.0, 'Confirm stock size and allowance.']);
+      if (features.face) {
+        ops.push(['Facing / datum preparation', 'CNC Milling', 5, 1.2, 'Establish reference face and datum.']);
+      }
+      if (features.pocket) {
+        ops.push(['Pocket milling', 'CNC Milling', 12, 3.0, 'Verify pocket length, width and depth; select toolpath.']);
+      }
+      if (features.holes) {
+        ops.push(['Hole drilling / boring as required', 'CNC Drilling', 8, 1.0, 'Confirm hole diameter, position and tolerance.']);
+      }
+      if (features.profile) {
+        ops.push(['Profile / contour milling', 'CNC Milling', 10, 2.0, 'Verify profile and clamping method.']);
+      }
+      if (features.threads) {
+        ops.push(['Thread machining', 'CNC Drilling', 8, 1.0, 'Confirm thread specification and tool.']);
+      }
+      // Always end with
+      ops.push(['Deburring and edge finishing', 'CNC Milling', 3, 0.5, 'Manual finishing; machine assignment is indicative.']);
+      ops.push(['Dimensional inspection', 'CNC Milling', 5, 0.6, 'Inspect critical dimensions using approved gauges.']);
+      return ops;
+    }
+
+    function scheduleRoute(route, quantity, startDateObj, machines, holidaySet) {
+      const rows = [];
+      let cursor = new Date(startDateObj.getTime());
+      let totalCost = 0;
+      let totalHours = 0;
+
+      route.forEach((item, index) => {
+        const [operation, mtype, setup_min, cycle_min, notes] = item;
+        const op_no = 10 + index;
+
+        let candidates = machines.filter(m => m.machine_type === mtype && m.enabled);
+        if (candidates.length === 0) {
+          candidates = machines.filter(m => m.enabled);
+        }
+        if (candidates.length === 0) {
+          throw new Error('No enabled machines configured. Add or enable machines in Machines.');
+        }
+
+        // Pick lowest hourly_rate enabled machine
+        candidates.sort((a, b) => a.hourly_rate - b.hourly_rate);
+        const machine = candidates[0];
+
+        const batch_hours = (setup_min + cycle_min * quantity) / 60.0;
+        const startDay = nextWorkday(cursor);
+        const finishDay = addWorkingHours(startDay, batch_hours, machine.available_hours, holidaySet);
+        const cost = batch_hours * machine.hourly_rate;
+
+        rows.push({
+          op_no,
+          operation,
+          machine: machine.name,
+          machine_id: machine.id,
+          setup_min,
+          cycle_min,
+          batch_hours: Number(batch_hours.toFixed(2)),
+          start_date: formatIsoDate(startDay),
+          finish_date: formatIsoDate(finishDay),
+          notes,
+          cost: Number(cost.toFixed(2))
+        });
+
+        totalHours += batch_hours;
+        totalCost += cost;
+        cursor = addDays(finishDay, 1);
+      });
+
+      return {
+        ops: rows,
+        total_hours: Number(totalHours.toFixed(2)),
+        estimated_cost: Number(totalCost.toFixed(2)),
+        due_date: rows.length > 0 ? rows[rows.length - 1].finish_date : formatIsoDate(startDateObj)
+      };
+    }
+
+    /* =========================================
+       Navigation & View Rendering
+    ========================================= */
+    function updateActiveNav(view) {
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      const navId = view === 'job' ? 'nav-dashboard' : `nav-${view}`;
+      const el = document.getElementById(navId);
+      if (el) el.classList.add('active');
+    }
+
+    function navigate(view, param = null, keepFlash = false) {
+      if (!keepFlash) clearFlash();
+      updateActiveNav(view);
+
+      if (view === 'job' && param) {
+        window.location.hash = `job/${param}`;
+        renderJobDetail(Number(param));
+      } else {
+        window.location.hash = view;
+        if (view === 'dashboard') renderDashboard();
+        else if (view === 'plan') renderNewPlan();
+        else if (view === 'machines') renderMachines();
+        else if (view === 'holidays') renderHolidays();
+        else renderDashboard();
+      }
+      window.scrollTo(0, 0);
+    }
+
+    /* --- 1. Dashboard View --- */
+    function renderDashboard() {
+      const machines = getMachines();
+      const jobs = getJobs().slice().reverse().slice(0, 8);
+
+      const jobRows = jobs.length > 0
+        ? jobs.map(j => `
+            <tr>
+              <td>${escapeHtml(j.job_no)}</td>
+              <td>${escapeHtml(j.product_name)}</td>
+              <td>${escapeHtml(j.material)}</td>
+              <td>${escapeHtml(j.quantity)}</td>
+              <td>${escapeHtml(j.due_date)}</td>
+              <td><a href="#job/${j.id}" onclick="navigate('job', ${j.id}); return false;">Open &rarr;</a></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="6" class="empty">No plans yet. Create your first production plan.</td></tr>`;
+
+      document.getElementById('app-root').innerHTML = `
+        <section class="hero">
+          <div>
+            <p class="eyebrow">INTELLIGENT MANUFACTURING PLANNING</p>
+            <h1>Plan smarter.<br><span>Deliver with confidence.</span></h1>
+            <p>Generate proposed CNC process routes, estimate machine time and prepare a delivery forecast from product information.</p>
+            <a class="btn" href="#plan" onclick="navigate('plan'); return false;">Create a production plan &rarr;</a>
+          </div>
+          <div class="hero-card">
+            <div class="hero-icon">⌘</div>
+            <h3>Computer-Aided Process Planning</h3>
+            <p>Product features &rarr; operation sequence &rarr; machine allocation &rarr; time &amp; cost &rarr; delivery estimate</p>
+            <span class="pill">Rule-based CAPP prototype</span>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">WORKSPACE</p>
+            <h2>Planning overview</h2>
+          </div>
+          <a href="#machines" class="text-link" onclick="navigate('machines'); return false;">Manage machines &rarr;</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span>Configured machines</span>
+            <b>${machines.length}</b>
+          </div>
+          <div class="stat">
+            <span>Recent plans</span>
+            <b>${jobs.length}</b>
+          </div>
+          <div class="stat">
+            <span>Planning engine</span>
+            <b class="small-stat">Rule-based</b>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">RECENT ACTIVITY</p>
+            <h2>Recent production plans</h2>
+          </div>
+          <a href="#plan" class="btn secondary" onclick="navigate('plan'); return false;">+ New plan</a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Job</th>
+                <th>Product</th>
+                <th>Material</th>
+                <th>Qty</th>
+                <th>Estimated completion</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${jobRows}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="notice">
+          <b>Prototype data notice</b><br>
+          Machine capacities, operation times and rates must be replaced with verified Excel Cam Solutions data before relying on estimates.
+        </div>
+      `;
+    }
+
+    /* --- 2. New Plan View --- */
+    function renderNewPlan() {
+      document.getElementById('app-root').innerHTML = `
+        <div class="page-title">
+          <p class="eyebrow">CAPP WORKSPACE / NEW JOB</p>
+          <h1>Create a production plan</h1>
+          <p>Enter dimensions and manufacturing features. Upload a drawing as a reference if available.</p>
+        </div>
+
+        <form class="panel form-grid" id="plan-form" onsubmit="handleCreatePlan(event)">
+          <div class="form-section">
+            <h3>01 · Product information</h3>
+            <div class="grid two">
+              <label>
+                Product / part name
+                <input name="product_name" required placeholder="e.g. Nylon mounting plate">
+              </label>
+              <label>
+                Material
+                <select name="material">
+                  <option>Nylon</option>
+                  <option>Delrin / POM</option>
+                  <option>HDPE</option>
+                  <option>PVC</option>
+                  <option>Aluminium</option>
+                  <option>Steel</option>
+                  <option>Other</option>
+                </select>
+              </label>
+              <label>
+                Length (mm)
+                <input type="number" step="0.01" min="0.01" name="length" required placeholder="e.g. 120">
+              </label>
+              <label>
+                Width (mm)
+                <input type="number" step="0.01" min="0.01" name="width" required placeholder="e.g. 80">
+              </label>
+              <label>
+                Thickness / height (mm)
+                <input type="number" step="0.01" min="0.01" name="thickness" required placeholder="e.g. 20">
+              </label>
+              <label>
+                Order quantity
+                <input type="number" min="1" name="quantity" value="100" required>
+              </label>
+              <label>
+                Critical tolerance
+                <input name="tolerance" placeholder="e.g. ±0.02 mm">
+              </label>
+              <label>
+                Planned start date
+                <input type="date" name="start_date" value="${todayIso()}">
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>02 · Manufacturing features</h3>
+            <p class="muted">Select all features present in the component. Feature-specific dimensions must be confirmed in the planner review.</p>
+            <div class="checks">
+              <label><input type="checkbox" name="face" checked> Facing / datum surface</label>
+              <label><input type="checkbox" name="pocket"> Pocket milling</label>
+              <label><input type="checkbox" name="holes"> Drilled holes</label>
+              <label><input type="checkbox" name="profile"> External profile / contour</label>
+              <label><input type="checkbox" name="threads"> Threaded holes</label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>03 · Drawing reference</h3>
+            <label class="upload">
+              Upload drawing (PDF, PNG or JPG)
+              <input type="file" name="drawing" id="drawing-input" accept=".pdf,.png,.jpg,.jpeg">
+              <small>Maximum 12 MB. Stored in browser session for reference; dimensions must be confirmed manually.</small>
+            </label>
+          </div>
+
+          <div class="form-section">
+            <h3>04 · Generate plan</h3>
+            <div class="notice" style="margin-top:0; margin-bottom:18px;">
+              The generated route and delivery estimate are preliminary. A qualified planner must verify the drawing, operation sequence, machine capability, setup/cycle times and capacity.
+            </div>
+            <button class="btn" type="submit">Generate route &amp; delivery estimate &rarr;</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function handleCreatePlan(event) {
+      event.preventDefault();
+      clearFlash();
+
+      try {
+        const form = event.target;
+        const fd = new FormData(form);
+
+        const product_name = (fd.get('product_name') || '').trim() || 'Unnamed part';
+        const material = fd.get('material') || 'Unknown';
+        const length = parseFloat(fd.get('length'));
+        const width = parseFloat(fd.get('width'));
+        const thickness = parseFloat(fd.get('thickness'));
+        const quantity = parseInt(fd.get('quantity'), 10);
+
+        if (isNaN(length) || isNaN(width) || isNaN(thickness) || Math.min(length, width, thickness) <= 0 || isNaN(quantity) || quantity < 1) {
+          throw new Error('Dimensions and quantity must be greater than zero.');
+        }
+
+        const features = {
+          face: form.elements['face'].checked,
+          pocket: form.elements['pocket'].checked,
+          holes: form.elements['holes'].checked,
+          profile: form.elements['profile'].checked,
+          threads: form.elements['threads'].checked
+        };
+
+        if (!Object.values(features).some(Boolean)) {
+          throw new Error('Select at least one manufacturing feature.');
+        }
+
+        const tolerance = (fd.get('tolerance') || '').trim() || 'Not specified';
+        const startStr = fd.get('start_date') || todayIso();
+        const startDateObj = parseIsoDate(startStr);
+
+        // Optional drawing file validation
+        const fileInput = document.getElementById('drawing-input');
+        let drawing_file = null;
+        let drawingObjUrl = null;
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          const ext = file.name.split('.').pop().toLowerCase();
+          if (!['pdf', 'png', 'jpg', 'jpeg'].includes(ext)) {
+            throw new Error('Drawing must be PDF, PNG or JPG.');
+          }
+          if (file.size > 12 * 1024 * 1024) {
+            throw new Error('Drawing file exceeds 12 MB limit.');
+          }
+          drawing_file = file.name;
+          drawingObjUrl = URL.createObjectURL(file);
+        }
+
+        const machines = getMachines();
+        const holidaySet = new Set(getHolidays().map(h => h.day));
+        const route = routeFor(features);
+        const result = scheduleRoute(route, quantity, startDateObj, machines, holidaySet);
+
+        const jobs = getJobs();
+        const nextId = jobs.length > 0 ? Math.max(...jobs.map(j => j.id)) + 1 : 1;
+
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const job_no = `SR-${String(now.getFullYear()).slice(-2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+
+        const newJob = {
+          id: nextId,
+          job_no,
+          product_name,
+          material,
+          length,
+          width,
+          thickness,
+          quantity,
+          tolerance,
+          features,
+          drawing_file,
+          created_at: `${todayIso()}T${pad(now.getHours())}:${pad(now.getMinutes())}`,
+          due_date: result.due_date,
+          total_hours: result.total_hours,
+          estimated_cost: result.estimated_cost,
+          ops: result.ops
+        };
+
+        if (drawingObjUrl) {
+          sessionDrawings[nextId] = drawingObjUrl;
+        }
+
+        jobs.push(newJob);
+        saveJobs(jobs);
+
+        navigate('job', nextId);
+      } catch (err) {
+        showFlash(err.message || 'Could not generate production plan.', 'error');
+        window.scrollTo(0, 0);
+      }
+    }
+
+    /* --- 3. Job Detail / Production Route Sheet View --- */
+    function renderJobDetail(jobId) {
+      const jobs = getJobs();
+      const job = jobs.find(j => j.id === jobId);
+
+      if (!job) {
+        showFlash('Production plan not found.', 'error');
+        navigate('dashboard', null, true);
+        return;
+      }
+
+      const activeFeatures = Object.keys(job.features || {})
+        .sort()
+        .filter(k => job.features[k])
+        .join(', ');
+
+      const opRows = (job.ops || []).map(o => `
+        <tr>
+          <td>${escapeHtml(o.op_no)}</td>
+          <td>
+            <b>${escapeHtml(o.operation)}</b>
+            <small class="table-note">${escapeHtml(o.notes)}</small>
+          </td>
+          <td>${escapeHtml(o.machine)}</td>
+          <td>${escapeHtml(o.setup_min)}</td>
+          <td>${escapeHtml(o.cycle_min)}</td>
+          <td>${escapeHtml(o.batch_hours)}</td>
+          <td>${escapeHtml(o.start_date)}</td>
+          <td>${escapeHtml(o.finish_date)}</td>
+        </tr>
+      `).join('');
+
+      let drawingHtml = '';
+      if (job.drawing_file) {
+        const url = sessionDrawings[job.id];
+        drawingHtml = url
+          ? `<p style="margin-top:18px;">Drawing reference: <a href="${url}" target="_blank" rel="noopener">Open uploaded drawing (${escapeHtml(job.drawing_file)}) &nearr;</a></p>`
+          : `<p style="margin-top:18px;">Drawing reference: <b>${escapeHtml(job.drawing_file)}</b> <small class="muted">(File preview available only in the session it was uploaded)</small></p>`;
+      }
+
+      document.getElementById('app-root').innerHTML = `
+        <div class="page-title row-between">
+          <div>
+            <p class="eyebrow">PRODUCTION PLAN / ${escapeHtml(job.job_no)}</p>
+            <h1>${escapeHtml(job.product_name)}</h1>
+            <p>${escapeHtml(job.material)} · ${escapeHtml(job.length)} &times; ${escapeHtml(job.width)} &times; ${escapeHtml(job.thickness)} mm · Qty ${escapeHtml(job.quantity)}</p>
+          </div>
+          <button class="btn" onclick="window.print()">Print route sheet &nearr;</button>
+        </div>
+
+        <div class="stats four">
+          <div class="stat">
+            <span>Estimated machine hours</span>
+            <b>${escapeHtml(job.total_hours)}</b>
+          </div>
+          <div class="stat">
+            <span>Estimated machine cost</span>
+            <b>₹${Number(job.estimated_cost).toFixed(2)}</b>
+          </div>
+          <div class="stat">
+            <span>Estimated completion</span>
+            <b>${escapeHtml(job.due_date)}</b>
+          </div>
+          <div class="stat">
+            <span>Route operations</span>
+            <b>${(job.ops || []).length}</b>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head" style="margin-top:0;">
+            <div>
+              <p class="eyebrow">GENERATED PROCESS PLAN</p>
+              <h2>Production route sheet</h2>
+            </div>
+            <span class="pill warning">Planner approval required</span>
+          </div>
+
+          <div class="table-wrap" style="border:0; border-radius:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Op.</th>
+                  <th>Operation</th>
+                  <th>Assigned machine</th>
+                  <th>Setup (min)</th>
+                  <th>Cycle (min/part)</th>
+                  <th>Batch hours</th>
+                  <th>Start</th>
+                  <th>Finish</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${opRows}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="notice">
+            <b>Scheduling assumptions:</b> Operations are scheduled sequentially; the selected machine is the lowest-rate enabled machine matching the broad machine type. Daily available hours are taken from machine settings. This v1.0 estimator does not yet include live queues, parallel routing, breakdowns, material lead times or dispatch buffers.
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Job specification</h2>
+          <div class="spec-grid">
+            <div><span>Job number</span><b>${escapeHtml(job.job_no)}</b></div>
+            <div><span>Material</span><b>${escapeHtml(job.material)}</b></div>
+            <div><span>Dimensions</span><b>${escapeHtml(job.length)} &times; ${escapeHtml(job.width)} &times; ${escapeHtml(job.thickness)} mm</b></div>
+            <div><span>Quantity</span><b>${escapeHtml(job.quantity)}</b></div>
+            <div><span>Tolerance</span><b>${escapeHtml(job.tolerance)}</b></div>
+            <div><span>Features</span><b>${escapeHtml(activeFeatures)}</b></div>
+          </div>
+          ${drawingHtml}
+        </div>
+      `;
+    }
+
+    /* --- 4. Machines View --- */
+    function renderMachines() {
+      const machines = getMachines();
+      const rows = machines.map(m => `
+        <tr>
+          <td>${escapeHtml(m.name)}</td>
+          <td>${escapeHtml(m.machine_type)}</td>
+          <td>${escapeHtml(m.available_hours)}</td>
+          <td>₹${escapeHtml(m.hourly_rate)}</td>
+          <td>${m.enabled ? 'Enabled' : 'Disabled'}</td>
+          <td>
+            <button class="link-button" onclick="toggleMachine(${m.id})">Toggle</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('app-root').innerHTML = `
+        <div class="page-title">
+          <p class="eyebrow">MASTER DATA</p>
+          <h1>Machine configuration</h1>
+          <p>Replace the demonstration records with verified Excel Cam machine data.</p>
+        </div>
+
+        <div class="panel">
+          <h2>Add CNC machine</h2>
+          <form class="grid three" onsubmit="handleAddMachine(event)">
+            <label>
+              Machine name
+              <input name="name" required placeholder="CNC Milling 03">
+            </label>
+            <label>
+              Machine type
+              <select name="machine_type">
+                <option>CNC Milling</option>
+                <option>CNC Drilling</option>
+                <option>CNC Turning</option>
+                <option>Other CNC</option>
+              </select>
+            </label>
+            <label>
+              Available hours / day
+              <input name="available_hours" type="number" step="0.5" min="0.5" value="8" required>
+            </label>
+            <label>
+              Setup rate (₹/hour)
+              <input name="setup_rate" type="number" step="0.01" min="0" value="0" required>
+            </label>
+            <label>
+              Machine rate (₹/hour)
+              <input name="hourly_rate" type="number" step="0.01" min="0" value="800" required>
+            </label>
+            <div class="align-end">
+              <button class="btn" type="submit">Add machine</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Configured machines</h2>
+          <div class="table-wrap" style="border:0; border-radius:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Hours/day</th>
+                  <th>Hourly rate</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || '<tr><td colspan="6" class="empty">No machines configured.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddMachine(event) {
+      event.preventDefault();
+      try {
+        const fd = new FormData(event.target);
+        const name = (fd.get('name') || '').trim();
+        const machine_type = fd.get('machine_type');
+        const available_hours = parseFloat(fd.get('available_hours'));
+        const setup_rate = parseFloat(fd.get('setup_rate'));
+        const hourly_rate = parseFloat(fd.get('hourly_rate'));
+
+        const machines = getMachines();
+        if (machines.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+          throw new Error('A machine with this name already exists.');
+        }
+
+        const nextId = machines.length > 0 ? Math.max(...machines.map(m => m.id)) + 1 : 1;
+        machines.push({
+          id: nextId,
+          name,
+          machine_type,
+          available_hours,
+          setup_rate,
+          hourly_rate,
+          enabled: true
+        });
+
+        saveMachines(machines);
+        showFlash('Machine added.', 'success');
+        renderMachines();
+      } catch (err) {
+        showFlash('Could not add machine: ' + err.message, 'error');
+      }
+    }
+
+    function toggleMachine(machineId) {
+      const machines = getMachines();
+      const target = machines.find(m => m.id === machineId);
+      if (target) {
+        target.enabled = !target.enabled;
+        saveMachines(machines);
+        renderMachines();
+      }
+    }
+
+    /* --- 5. Calendar / Holidays View --- */
+    function renderHolidays() {
+      const holidays = getHolidays().slice().sort((a, b) => a.day.localeCompare(b.day));
+      const rows = holidays.length > 0
+        ? holidays.map(h => `
+            <tr>
+              <td>${escapeHtml(h.day)}</td>
+              <td>${escapeHtml(h.note || '—')}</td>
+              <td style="text-align:right;">
+                <button class="link-button danger" onclick="deleteHoliday('${escapeHtml(h.day)}')">Delete</button>
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="3" class="empty">No holidays added.</td></tr>`;
+
+      document.getElementById('app-root').innerHTML = `
+        <div class="page-title">
+          <p class="eyebrow">SCHEDULING SETTINGS</p>
+          <h1>Non-working days</h1>
+          <p>Add holidays that the delivery estimator must skip.</p>
+        </div>
+
+        <div class="panel">
+          <form class="grid two" onsubmit="handleAddHoliday(event)">
+            <label>
+              Date
+              <input type="date" name="day" required>
+            </label>
+            <label>
+              Note
+              <input name="note" placeholder="Company holiday">
+            </label>
+            <div>
+              <button class="btn" type="submit">Add non-working day</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Calendar exceptions</h2>
+          <div class="table-wrap" style="border:0; border-radius:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Note</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddHoliday(event) {
+      event.preventDefault();
+      const fd = new FormData(event.target);
+      const day = fd.get('day');
+      const note = (fd.get('note') || '').trim();
+
+      if (!day) return;
+      const holidays = getHolidays().filter(h => h.day !== day);
+      holidays.push({ day, note });
+      saveHolidays(holidays);
+      showFlash(`Added non-working day: ${day}`, 'success');
+      renderHolidays();
+    }
+
+    function deleteHoliday(day) {
+      const holidays = getHolidays().filter(h => h.day !== day);
+      saveHolidays(holidays);
+      showFlash(`Removed holiday: ${day}`, 'success');
+      renderHolidays();
+    }
+
+    /* =========================================
+       Bootstrap & Hash Routing
+    ========================================= */
+    function handleHashRoute() {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (hash.startsWith('job/')) {
+        const id = Number(hash.split('/')[1]);
+        updateActiveNav('job');
+        renderJobDetail(id);
+      } else if (['dashboard', 'plan', 'machines', 'holidays'].includes(hash)) {
+        updateActiveNav(hash);
+        if (hash === 'dashboard') renderDashboard();
+        else if (hash === 'plan') renderNewPlan();
+        else if (hash === 'machines') renderMachines();
+        else if (hash === 'holidays') renderHolidays();
+      } else {
+        updateActiveNav('dashboard');
+        renderDashboard();
+      }
+    }
+
+    window.addEventListener('hashchange', handleHashRoute);
+    window.addEventListener('DOMContentLoaded', () => {
+      initStorage();
+      handleHashRoute();
+    });
+  </script>
+</body>
+</html>
